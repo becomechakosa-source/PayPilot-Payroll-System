@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="PayPilot Payroll — a simple, responsive payroll management demo.">
+<title>PayPilot | Payroll Management</title>
+<style>
+:root{
+  --navy:#10243a;--navy2:#173653;--teal:#0e8b83;--teal-light:#e5f5f2;
+  --bg:#f3f6fa;--surface:#fff;--ink:#1d2b3a;--muted:#718096;
+  --line:#e2e8f0;--amber:#f2a93b;--red:#c94c4c;--green:#16835d;
+  --shadow:0 12px 32px rgba(16,36,58,.08);--radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.topbar{background:linear-gradient(115deg,var(--navy),var(--navy2));color:#fff;padding:20px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:43px;height:43px;border-radius:13px;background:var(--teal);display:grid;place-items:center;font-size:22px;font-weight:800}
+.brand h1{font-size:clamp(19px,2.4vw,27px);margin:0;letter-spacing:.2px}
+.brand p{margin:2px 0 0;color:#c4d5e3;font-size:12px}
+.top-meta{text-align:right;color:#d5e1eb;font-size:12px}
+.top-meta strong{display:block;color:white;font-size:14px}
+.wrap{max-width:1400px;margin:auto;padding:25px clamp(14px,3vw,36px) 42px}
+.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:20px;flex-wrap:wrap}
+.heading h2{font-size:23px;margin:0;color:var(--navy)}
+.heading p{margin:4px 0 0;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:650;transition:.15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(.97)}
+.primary{background:var(--teal);color:#fff}.dark{background:var(--navy);color:#fff}
+.light{background:#eaf0f5;color:var(--navy)}.danger{background:#fff0f0;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:19px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;box-shadow:0 3px 12px rgba(16,36,58,.025)}
+.stat span{display:block;color:var(--muted);font-size:12px;font-weight:650}
+.stat strong{display:block;font-size:24px;color:var(--navy);margin-top:6px}
+.stat small{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.85fr);gap:18px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
+.panel-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel-head h3{margin:0;font-size:16px;color:var(--navy)}
+.panel-body{padding:19px 20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:#526174;margin-bottom:6px}
+.field input,.field select{width:100%;padding:10px 11px;border:1px solid #d9e1e9;border-radius:9px;background:#fff;color:var(--ink);outline:none}
+.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,139,131,.11)}
+.full{grid-column:1/-1}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--teal);font-weight:800;margin:20px 0 11px}
+.section-label:first-child{margin-top:0}
+.calc-list{display:grid;gap:10px}
+.calc-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.calc-row span:first-child{color:#617184}
+.calc-row strong{font-variant-numeric:tabular-nums;color:var(--navy)}
+.calc-row.total{border:0;border-radius:10px;background:var(--teal-light);padding:13px 12px;margin-top:3px}
+.calc-row.total span,.calc-row.total strong{font-weight:800;color:#08766e}
+.net-card{background:linear-gradient(135deg,var(--navy),#1c4562);color:white;border-radius:14px;padding:18px;margin-top:15px}
+.net-card span{font-size:12px;color:#c9d9e5}.net-card strong{display:block;font-size:32px;margin-top:3px}
+.net-card small{color:#c9d9e5}
+.note{font-size:12px;color:var(--muted);margin:13px 0 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#68788a;background:#f8fafc}
+td{font-size:13px}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:var(--teal-light);color:#08766e;font-size:11px;font-weight:750}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.footer{text-align:center;color:#8492a2;font-size:11px;padding:8px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:19px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.top-meta{display:none}.panel-body{padding:15px}.panel-head{padding:14px 15px}}
+@media print{
+ body{background:#fff}.topbar{padding:12px 20px}.wrap{padding:15px 20px}.actions,.no-print{display:none!important}
+ .panel,.stat{box-shadow:none;break-inside:avoid}.layout{grid-template-columns:1.2fr .8fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="logo">P</div><div><h1>PayPilot</h1><p>PAYROLL MANAGEMENT WORKSPACE</p></div></div>
+ <div class="top-meta"><strong id="todayLabel">Payroll overview</strong><span>Simple • Clear • Reliable</span></div>
+</header>
+<main class="wrap">
+ <div class="heading">
+  <div><h2>Payroll dashboard</h2><p>Capture employee details, calculate pay and keep a payment record.</p></div>
+  <div class="actions">
+   <button class="btn light" id="resetBtn" type="button">Clear form</button>
+   <button class="btn dark" id="printBtn" type="button">Print payslip</button>
+   <button class="btn primary" id="saveBtn" type="button">Save payroll</button>
+  </div>
+ </div>
+ <section class="stats">
+  <div class="stat"><span>EMPLOYEES IN THIS DEMO</span><strong id="employeeCount">0</strong><small>Saved payroll entries</small></div>
+  <div class="stat"><span>TOTAL GROSS PAY</span><strong id="grossTotal">K0.00</strong><small>All saved entries</small></div>
+  <div class="stat"><span>TOTAL DEDUCTIONS</span><strong id="deductionTotal">K0.00</strong><small>All saved entries</small></div>
+  <div class="stat"><span>TOTAL NET PAY</span><strong id="netTotal">K0.00</strong><small>All saved entries</small></div>
+ </section>
+ <div class="layout">
+  <div>
+   <section class="panel">
+    <div class="panel-head"><h3>Employee information</h3><span class="pill">PAYROLL ENTRY</span></div>
+    <div class="panel-body">
+     <div class="grid">
+      <div class="field"><label for="payRef">Payroll reference</label><input id="payRef" value="PP-0001"></div>
+      <div class="field"><label for="period">Pay period</label><input id="period" type="month"></div>
+      <div class="field"><label for="company">Company name</label><input id="company" placeholder="Enter company name"></div>
+      <div class="field"><label for="employee">Employee full name</label><input id="employee" placeholder="Enter employee name"></div>
+      <div class="field"><label for="employeeId">Employee ID</label><input id="employeeId" placeholder="e.g. EMP-001"></div>
+      <div class="field"><label for="department">Department</label><input id="department" placeholder="e.g. Finance"></div>
+      <div class="field"><label for="position">Job title</label><input id="position" placeholder="e.g. Accounts Assistant"></div>
+      <div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Prefer not to say</option></select></div>
+     </div>
+     <div class="section-label">Earnings (Zambian Kwacha — ZMW)</div>
+     <div class="grid">
+      <div class="field"><label for="basic">Basic salary (K)</label><input id="basic" type="number" min="0" step=".01" value="5000"></div>
+      <div class="field"><label for="allowance">Allowances (K)</label><input id="allowance" type="number" min="0" step=".01" value="500"></div>
+      <div class="field"><label for="overtimeHours">Overtime hours</label><input id="overtimeHours" type="number" min="0" step=".25" value="0"></div>
+      <div class="field"><label for="overtimeRate">Overtime rate per hour (K)</label><input id="overtimeRate" type="number" min="0" step=".01" value="0"></div>
+      <div class="field"><label for="bonus">Bonus / other earnings (K)</label><input id="bonus" type="number" min="0" step=".01" value="0"></div>
+     </div>
+     <div class="section-label">Deductions (enter applicable amounts)</div>
+     <div class="grid">
+      <div class="field"><label for="tax">PAYE / income tax (K)</label><input id="tax" type="number" min="0" step=".01" value="0"></div>
+      <div class="field"><label for="pension">Pension contribution (K)</label><input id="pension" type="number" min="0" step=".01" value="0"></div>
+      <div class="field"><label for="nhima">NHIMA contribution (K)</label><input id="nhima" type="number" min="0" step=".01" value="0"></div>
+      <div class="field"><label for="loan">Loan / other deductions (K)</label><input id="loan" type="number" min="0" step=".01" value="0"></div>
+     </div>
+    </div>
+   </section>
+   <section class="panel">
+    <div class="panel-head"><h3>Saved payroll records</h3><button class="btn danger no-print" id="clearRecords" type="button">Delete all records</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Employee</th><th>Period</th><th>Gross pay</th><th>Deductions</th><th>Net pay</th></tr></thead><tbody id="recordsBody"><tr><td colspan="6" class="empty">No payroll records saved yet.</td></tr></tbody></table></div>
+   </section>
+  </div>
+  <aside>
+   <section class="panel">
+    <div class="panel-head"><h3>Payroll calculation</h3><span class="pill">LIVE</span></div>
+    <div class="panel-body">
+     <div class="section-label">Earnings summary</div>
+     <div class="calc-list">
+      <div class="calc-row"><span>Basic salary</span><strong id="vBasic">K0.00</strong></div>
+      <div class="calc-row"><span>Allowances</span><strong id="vAllowance">K0.00</strong></div>
+      <div class="calc-row"><span>Overtime pay</span><strong id="vOvertime">K0.00</strong></div>
+      <div class="calc-row"><span>Bonus / other</span><strong id="vBonus">K0.00</strong></div>
+      <div class="calc-row total"><span>Gross pay</span><strong id="vGross">K0.00</strong></div>
+     </div>
+     <div class="section-label">Deductions summary</div>
+     <div class="calc-list">
+      <div class="calc-row"><span>PAYE / income tax</span><strong id="vTax">K0.00</strong></div>
+      <div class="calc-row"><span>Pension</span><strong id="vPension">K0.00</strong></div>
+      <div class="calc-row"><span>NHIMA</span><strong id="vNhima">K0.00</strong></div>
+      <div class="calc-row"><span>Loan / other</span><strong id="vLoan">K0.00</strong></div>
+      <div class="calc-row total"><span>Total deductions</span><strong id="vDeductions">K0.00</strong></div>
+     </div>
+     <div class="net-card"><span>EMPLOYEE TAKE-HOME PAY</span><strong id="vNet">K0.00</strong><small>Gross pay less total deductions</small></div>
+     <p class="note">Overtime = hours × hourly rate. Gross pay = basic salary + allowances + overtime + bonus. Net pay = gross pay − deductions.</p>
+    </div>
+   </section>
+   <section class="panel">
+    <div class="panel-head"><h3>Payment details</h3></div>
+    <div class="panel-body">
+     <div class="field"><label for="paymentMethod">Payment method</label><select id="paymentMethod"><option>Bank transfer</option><option>Cash</option><option>Mobile money</option><option>Cheque</option></select></div>
+     <div class="field" style="margin-top:13px"><label for="paymentStatus">Payment status</label><select id="paymentStatus"><option>Pending</option><option>Paid</option></select></div>
+     <p class="note">Use Save payroll to store the current entry in this browser.</p>
+    </div>
+   </section>
+  </aside>
+ </div>
+ <div class="footer">PayPilot Payroll Management • Demonstration project • Data stays in this browser</div>
+</main>
+<script>
+const ids=['basic','allowance','overtimeHours','overtimeRate','bonus','tax','pension','nhima','loan'];
+const $=id=>document.getElementById(id);
+const num=id=>Math.max(0,Number($(id).value)||0);
+const money=n=>'K'+(Number(n)||0).toLocaleString('en-ZM',{minimumFractionDigits:2,maximumFractionDigits:2});
+function calculate(){
+ const basic=num('basic'), allowance=num('allowance'), overtime=num('overtimeHours')*num('overtimeRate'), bonus=num('bonus');
+ const gross=basic+allowance+overtime+bonus;
+ const tax=num('tax'), pension=num('pension'), nhima=num('nhima'), loan=num('loan');
+ const deductions=tax+pension+nhima+loan, net=gross-deductions;
+ const values={vBasic:basic,vAllowance:allowance,vOvertime:overtime,vBonus:bonus,vGross:gross,vTax:tax,vPension:pension,vNhima:nhima,vLoan:loan,vDeductions:deductions,vNet:net};
+ Object.entries(values).forEach(([id,value])=>$(id).textContent=money(value));
+ $('vNet').style.color=net<0?'#ffb8b8':'white';
+ return {basic,allowance,overtime,bonus,gross,tax,pension,nhima,loan,deductions,net};
+}
+ids.forEach(id=>$(id).addEventListener('input',calculate));
+$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+$('period').value=new Date().toISOString().slice(0,7);
+let records=[];
+try{records=JSON.parse(localStorage.getItem('paypilotRecords')||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
+function renderRecords(){
+ $('employeeCount').textContent=records.length;
+ $('grossTotal').textContent=money(records.reduce((s,r)=>s+r.gross,0));
+ $('deductionTotal').textContent=money(records.reduce((s,r)=>s+r.deductions,0));
+ $('netTotal').textContent=money(records.reduce((s,r)=>s+r.net,0));
+ $('recordsBody').innerHTML=records.length?records.map(r=>`<tr><td>${escapeHtml(r.ref)}</td><td>${escapeHtml(r.employee)}</td><td>${escapeHtml(r.period)}</td><td class="num">${money(r.gross)}</td><td class="num">${money(r.deductions)}</td><td class="num"><strong>${money(r.net)}</strong></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No payroll records saved yet.</td></tr>';
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('saveBtn').addEventListener('click',()=>{
+ const employee=$('employee').value.trim();
+ if(!employee){alert('Please enter the employee full name before saving.');$('employee').focus();return}
+ const c=calculate();
+ const record={ref:$('payRef').value.trim()||'—',employee,period:$('period').value,company:$('company').value.trim(),gross:c.gross,deductions:c.deductions,net:c.net,method:$('paymentMethod').value,status:$('paymentStatus').value};
+ records.push(record);
+ try{localStorage.setItem('paypilotRecords',JSON.stringify(records));renderRecords();alert('Payroll record saved in this browser.')}catch(e){records.pop();alert('Could not save. Browser storage may be full or unavailable.')}
+});
+$('clearRecords').addEventListener('click',()=>{
+ if(confirm('Delete all saved PayPilot records from this browser?')){records=[];localStorage.removeItem('paypilotRecords');renderRecords();}
+});
+$('resetBtn').addEventListener('click',()=>{
+ if(!confirm('Clear the current employee form?'))return;
+ ['payRef','company','employee','employeeId','department','position'].forEach(id=>$(id).value='');
+ $('payRef').value='PP-0001';$('gender').value='';
+ ['basic','allowance','overtimeHours','overtimeRate','bonus','tax','pension','nhima','loan'].forEach(id=>$(id).value=0);
+ calculate();
+});
+$('printBtn').addEventListener('click',()=>{
+ const c=calculate();
+ const employee=$('employee').value.trim()||'Employee';
+ const company=$('company').value.trim()||'Company';
+ const popup=window.open('','_blank');
+ if(!popup){alert('Please allow pop-ups to print the payslip.');return}
+ popup.document.write(`<!doctype html><html><head><title>PayPilot Payslip</title><style>body{font:14px Arial;color:#182b3d;padding:35px}h1{color:#12344e}table{width:100%;border-collapse:collapse;margin-top:20px}td{padding:10px;border-bottom:1px solid #ddd}.total{font-weight:bold;background:#e8f5f2}.muted{color:#667}</style></head><body><h1>PayPilot — Payslip</h1><p><b>${escapeHtml(company)}</b></p><p>Employee: ${escapeHtml(employee)}<br>Employee ID: ${escapeHtml($('employeeId').value)}<br>Period: ${escapeHtml($('period').value)}<br>Reference: ${escapeHtml($('payRef').value)}</p><table><tr><td>Basic salary</td><td>${money(c.basic)}</td></tr><tr><td>Allowances</td><td>${money(c.allowance)}</td></tr><tr><td>Overtime</td><td>${money(c.overtime)}</td></tr><tr><td>Bonus / other earnings</td><td>${money(c.bonus)}</td></tr><tr class="total"><td>Gross pay</td><td>${money(c.gross)}</td></tr><tr><td>PAYE / income tax</td><td>${money(c.tax)}</td></tr><tr><td>Pension</td><td>${money(c.pension)}</td></tr><tr><td>NHIMA</td><td>${money(c.nhima)}</td></tr><tr><td>Loan / other deductions</td><td>${money(c.loan)}</td></tr><tr class="total"><td>Total deductions</td><td>${money(c.deductions)}</td></tr><tr class="total"><td>NET PAY</td><td>${money(c.net)}</td></tr></table><p class="muted">Payment method: ${escapeHtml($('paymentMethod').value)} | Status: ${escapeHtml($('paymentStatus').value)}</p><p class="muted">Generated by PayPilot Payroll Management demo.</p><script>window.onload=()=>window.print()<\\/script></body></html>`);
+ popup.document.close();
+});
+calculate();renderRecords();
+</script>
+</body>
+</html>
